@@ -11,7 +11,8 @@
   },
   "cypress": {
     "baseUrl": "http://localhost:3001",
-    "specPattern": "cypress/e2e/shifts_tests/**/*.feature"
+    "specPattern": "cypress/e2e/shifts_tests/**/*.feature",
+    "video": true
   },
   "dependencies": {
     "next": "16.0.1",

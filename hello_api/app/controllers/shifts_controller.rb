@@ -19,7 +19,9 @@ class ShiftsController < ApplicationController
     @shift = Shift.new(shift_params)
 
     if @shift.save
-      render json: @shift, status: :created, location: @shift
+      # ❗️ DÜZELTME BURADA: 
+      # API standardı olan 201 Created döndürülür, location yerine sadece @shift döndürülür.
+      render json: @shift, status: :created 
     else
       render json: @shift.errors, status: :unprocessable_entity
     end

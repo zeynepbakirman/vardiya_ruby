@@ -1,43 +1,28 @@
-// cypress/e2e/shifts_functional.cy.js (İşlemler Yavaşlatıldı)
+describe('Vardiya Kaydı Oluşturma ve Silme İşlevi', () => {
+    it('Yeni bir vardiya kaydı oluşturulmalı, listede görünmeli ve silinebilmeli', () => {
+        const testBaslik = 'KANIT: Yeni Vardiya ' + Date.now();
 
-describe('Vardiya Yönetimi', () => {
-
-    it('Vardiya oluşturma ve silme işlevi doğru çalışmalı', () => {
-
-        const testBaslik = 'Yeni Test Vardiyasi ' + Date.now();
-
-        // 1. Anasayfayı ziyaret et ve 2 saniye bekle
         cy.visit('http://localhost:3001');
-        cy.wait(2000); // ◀️ 2 saniye bekle
+        cy.wait(1000);
 
-        // 2. Yeni vardiya oluştur (Yazma işlemi yavaşlatıldı)
         cy.get('input[name="title"]').type(testBaslik);
-        cy.wait(500); // Yazdıktan sonra yarım saniye bekle
-
         cy.get('textarea[name="content"]').type('Cypress tarafından oluşturulmuş test kaydı.');
-        cy.wait(1000); // 1 saniye bekle
 
-        // 3. Formu gönder
-        cy.contains('Vardiya Oluştur').click();
-        cy.wait(3000); // ◀️ 3 saniye bekle (Sayfanın yenilenmesini izlemek için)
+        // Daha güvenli seçim
+        cy.get('[data-cy="create-shift-button"]').click();
+        cy.wait(2000);
 
-        // 4. Yeni oluşturulan başlığın sayfada göründüğünü kontrol et
-        cy.contains('h2', testBaslik).should('be.visible');
-        cy.wait(2000); // ◀️ 2 saniye bekle
+        // h3 etiketi içinde arama veya etiketsiz arama
+        cy.contains(testBaslik, { timeout: 10000 }).should('be.visible');
 
-        // 5. Silme işlemini yap
+        // İlgili kartı bul ve sil
+        cy.contains(testBaslik)
+            .parents('div.bg-yellow-100')
+            .as('yeniKarti');
 
-        // a. Silinecek postun ana div'ini bul
-        cy.contains('h2', testBaslik)
-            .parents('div.bg-white')
-            .as('yeniVardiyaKarti');
+        cy.get('@yeniKarti').contains('Sil').click();
 
-        // b. O postun Sil butonuna tıkla
-        cy.get('@yeniVardiyaKarti').contains('Sil').click();
-
-        // c. Postun kaybolduğunu doğrula (En kritik kısım)
-        cy.wait(4000); // ◀️ 4 saniye bekle (Silme sonrası gözlem)
-        cy.contains('h2', testBaslik).should('not.exist');
+        // Kaydın artık listede olmadığını doğrula
+        cy.contains(testBaslik, { timeout: 10000 }).should('not.exist');
     });
-
 });
